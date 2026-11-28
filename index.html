@@ -1761,6 +1761,15 @@ body:has(.game:not([data-skin="satchel"])) .tabbox-pick { display: none; }
 .ab-slip.on { translate: 0 -2px; rotate: -1.2deg; filter: drop-shadow(0 2px 2px #0005); }
 .ab-page :is(.ab-row, .ab-cell, .ab-slip):focus-visible { outline: 2px solid #8A4B12; outline-offset: 1px; }
 /* Knowledge/ability clarity pass — 28 Nov 2026 */
+.sk-mini-track { display:block; flex:none; width:54px; height:4px; overflow:hidden; border-radius:3px; background:#0002; }
+.sk-mini-track b { display:block; height:100%; background:var(--vert); }
+.sk-gives-labels + .sk-gives { margin-top:0; }
+.sk-gives-labels span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sk-ladder .sk-progress-note { margin:5px 0 0 28px; }
+.sk-card .sk-progress-note { margin-top:4px; }
+.ab-page-hint { padding:0 2px 5px; border-bottom:1px dotted var(--rule); }
+.ab-desc span { display:block; margin-top:3px; }
+
 .sk-progress-note { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 2px 7px; padding:5px 7px; border-left:3px solid var(--or); background:color-mix(in srgb,var(--or) 10%,transparent); color:var(--ink-soft); font-size:12px; line-height:1.25; }
 .sk-progress-note strong { color:var(--ink); font-weight:700; white-space:nowrap; }
 .sk-gives-labels { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; padding:0 4px 3px; color:var(--ink-faint); font:italic 11px var(--display); text-align:center; }
@@ -2806,12 +2815,24 @@ function tierGives(e, id, tier) {
     return has ? s : `<span class="nl">${s}</span>`; }).join("");
 }
 const skillIcon = id => SKILL_ICO[id] ? ico(SKILL_ICO[id]) : `<img src="${icon(SKILLS[id].icon)}" alt="">`;
+function skillProgressNote(r) {
+  const value = Math.max(0, Math.min(16, r.k)), rank = rankIndex(value);
+  if (rank >= 3) return `<div class="sk-progress-note"><strong>Mastery complete</strong><span>All four milestones reached</span></div>`;
+  const start = rank * 16 / 3, next = (rank + 1) * 16 / 3;
+  const pct = Math.max(0, Math.min(100, (value - start) / (next - start) * 100));
+  const nextRank = TIER_NAMES[rank + 2];
+  const unlocks = Object.keys(SPELLS).filter(id => SPELLS[id].skill === r.id && SPELLS[id].tier === rank + 2 && !SPELLS[id].tome);
+  const prize = unlocks.length ? unlocks.map(id => SPELLS[id].name).join(", ") : "No ability assigned yet";
+  return `<div class="sk-progress-note"><strong>Next: ${nextRank}</strong><span>${value.toFixed(1)} / ${next.toFixed(1)} knowledge · ${prize}</span><i class="sk-mini-track" aria-hidden="true"><b style="width:${pct.toFixed(1)}%"></b></i></div>`;
+}
 function skillCard(e, r) {
-  const hand = $("#game").dataset.skin === "satchel";
+  const hand = $("#game").dataset.skin === "satchel", at = rankIndex(r.k);
   return `<section class="sk-card ${r.cls}">
     <div class="inv-head" data-key="${r.key}">${skillIcon(r.id)}<span>${r.name}</span><span class="n"><b>${r.tier}</b></span></div>
     <p class="sk-desc">${SKILLS[r.id].desc}</p>
     <div class="know ${hand ? "hand" : ""} ${r.cls}" data-key="${r.key}">${hand ? knowBar(r) : quarters(r.k)}</div>
+    ${skillProgressNote(r)}
+    <div class="sk-gives-labels">${TIER_NAMES.slice(1).map((name, i) => `<span class="${i <= at ? "reached" : ""}">${name}</span>`).join("")}</div>
     <div class="sk-gives">${[1, 2, 3, 4].map(t => `<div>${tierGives(e, r.id, t)}</div>`).join("")}</div>
   </section>`;
 }
@@ -2823,6 +2844,7 @@ function skillLadder(e, r, prefix) {
     <div class="lad-head" data-key="${r.key}">${skillIcon(r.id)}<b style="font-weight:400">${r.name}</b><span>${r.tier}</span></div>
     <div class="lad">${ladderSVG(r.key, f)}${TIER_NAMES.map((n, i) =>
       `<div class="notch ${i === at ? "here" : i > at ? "ahead" : ""}" data-key="${prefix}:${r.id}:${i}" style="--at:${(i / 3).toFixed(4)}"><span class="rk">${n}</span></div>`).join("")}</div>
+    ${skillProgressNote(r)}
   </section>`;
 }
 /* the ladder's track, inked by hand like knowBar's first style turned upright: a wavering track, an ink wash rising
@@ -3092,7 +3114,7 @@ const abCost = sp => sp.passive ? "always on" : `${sp.mana ? sp.mana + " mana" :
 const abFrom = sp => sp.innate ? "Innate: always known" : `${SKILLS[sp.skill].name}, from ${TIERS[sp.tier]}`;
 function abDesc(id, named) {
   const sp = SPELLS[id];
-  return `<p class="ab-desc">${named ? `<b>${sp.name}.</b> ` : ""}${esc(sp.desc)} <span>${abCost(sp)}${sp.dmg ? ", " + sp.dmg : ""}.</span></p>`;
+  return `<p class="ab-desc">${named ? `<b>${sp.name}.</b> ` : ""}${esc(sp.desc)} <span>${abFrom(sp)} · ${abCost(sp)}${sp.dmg ? " · " + sp.dmg : ""}.</span></p>`;
 }
 /* what he knows, grouped under his skills (innate first, then Basic to Master) */
 function abKnown(e) {
@@ -3109,7 +3131,7 @@ function abPickOf(mine, always) {
   if (p === null && !always) return null;
   return ["teleport", "fireShield", "shieldBash"].find(id => mine.includes(id)) || (always ? mine[0] : null);
 }
-const abHead = (e, n) => `<div class="ab-head"><span>${n} ${n === 1 ? "ability" : "abilities"}</span>${e.mp ? `<span><img src="${icon("manaIcon")}" alt="">${e.mp[0]} of ${e.mp[1]} mana</span>` : ""}</div>`;
+const abHead = (e, n) => `<div class="ab-head"><span>${n} ${n === 1 ? "ability" : "abilities"} known</span>${e.mp ? `<span><img src="${icon("manaIcon")}" alt="">${e.mp[0]} / ${e.mp[1]} mana</span>` : ""}</div><p class="ab-page-hint">Grouped by the school and mastery milestone that grants each ability. Select one to inspect its effect.</p>`;
 const abGroupHead = g => `${ico(SKILL_ICO[g.skill], "ico ab-ico")}<span>${SKILLS[g.skill].name}</span>`;
 const abRankName = g => `${TIER_NAMES[g.rank]} ${HOLDER[g.skill] || ""}`.trim();
 const abNone = `<p class="empty-note">No abilities yet.</p>`;
