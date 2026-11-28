@@ -3351,7 +3351,7 @@ function abCodex(e) {
   };
   const school = g => `<section class="ab-code-school"><header>${abGroupHead(g)}<span>${abRankName(g)}</span></header><div>${g.ids.map(row).join("")}</div></section>`;
   const body = groups.filter(g => g.ids.length).map(school).join("") + loose.map(row).join("");
-  return abHead(e, mine.length) + `<div class="ab-code-detail"><div class="ab-code-top">${abMed(e, pick, "big")}<span><small>SELECTED ABILITY</small><b>${sp.name}</b></span><span class="ab-code-state" data-live="abtime:${pick}" data-st="${abState(e,pick).st}">${abState(e,pick).text || "READY"}</span></div>${abDesc(pick, false)}</div>` + body;
+  return abHead(e, mine.length) + `<div class="ab-code-detail"><div class="ab-code-top">${abMed(e, pick, "big")}<span><small>SELECTED ABILITY</small><b>${sp.name}</b></span><span class="ab-code-state" data-live="abtime:${pick}" data-st="${abState(e,pick).st}" data-idle="READY">${abState(e,pick).text || "READY"}</span></div>${abDesc(pick, false)}</div>` + body;
 }
 // F: a larger two-column rune index with one shared description panel.
 function abRuneGrid(e) {
