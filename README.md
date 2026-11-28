@@ -22,3 +22,7 @@ python -m http.server 8731
 ```
 
 Then open http://localhost:8731.
+
+## The ChatGPT branch
+
+This branch is for changes by ChatGPT.
