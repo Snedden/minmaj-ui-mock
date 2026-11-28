@@ -2899,17 +2899,17 @@ function knowRow(r) {
 /* The side panel's SKILLS tab: only the hero's own knowledges. Three compact layouts and two deeper studies. */
 const SKILL_LAYOUTS = ["bars", "cards", "ladder", "folio", "path"];
 function skillRows(e) {
-  return e.skills.map(s => ({ key: `know:${{s.id}`, id: s.id, name: SKILLS[s.id].name, k: s.know, tier: rankOfSkill(s.know),
+  return e.skills.map(s => ({ key: `know:${s.id}`, id: s.id, name: SKILLS[s.id].name, k: s.know, tier: rankOfSkill(s.know),
     cls: SKILLS[s.id].kind === "weapon" ? "weapon" : "", none: false, band: "Skills", rankPrefix: "rank" }));
 }
 /* what one tier gives this hero: known abilities stay bright, future ones remain muted. */
 function tierGives(e, id, tier) {
   const ids = Object.keys(SPELLS).filter(a => SPELLS[a].skill === id && SPELLS[a].tier === tier && !SPELLS[a].tome && SPELLS[a].kind !== "technique");
-  if (!ids.length) return `<i class="sk-none" title="Nothing at ${{TIER_NAMES[tier - 1]} yet"></i>`;
-  return ids.map(a => { const has = (e.known || []).includes(a); const s = slot({ key: `spell:${{a}`, img: icon(SPELLS[a].icon || a), locked: !has });
-    return has ? s : `<span class="nl">${{s}</span>`; }).join("");
+  if (!ids.length) return `<i class="sk-none" title="Nothing at ${TIER_NAMES[tier - 1]} yet"></i>`;
+  return ids.map(a => { const has = (e.known || []).includes(a); const s = slot({ key: `spell:${a}`, img: icon(SPELLS[a].icon || a), locked: !has });
+    return has ? s : `<span class="nl">${s}</span>`; }).join("");
 }
-const skillIcon = id => SKILL_ICO[id] ? ico(SKILL_ICO[id]) : `<img src="${{icon(SKILLS[id].icon)}" alt="">`;
+const skillIcon = id => SKILL_ICO[id] ? ico(SKILL_ICO[id]) : `<img src="${icon(SKILLS[id].icon)}" alt="">`;
 function skillProgressData(r) {
   const value = Math.max(0, Math.min(16, r.k)), rank = rankIndex(value);
   const nextTier = rank >= 3 ? null : rank + 2;
@@ -2924,32 +2924,32 @@ function skillProgressNote(r) {
   if (p.nextTier == null) return `<div class="sk-progress-note"><strong>Mastery complete</strong><span>All four milestones reached</span></div>`;
   const ids = skillUnlocks(r, p.nextTier);
   const known = ids.filter(discovered);
-  const prize = known.length ? known.map(id => SPELLS[id].name).join(", ") : ids.length ? `${{ids.length} unrevealed ${{ids.length === 1 ? "ability" : "abilities"}` : "No ability assigned yet";
-  return `<div class="sk-progress-note"><strong>Next: ${{TIER_NAMES[p.rank + 1]}</strong><span>${{p.remaining.toFixed(1)} knowledge to go · ${{prize}</span></div>`;
+  const prize = known.length ? known.map(id => SPELLS[id].name).join(", ") : ids.length ? `${ids.length} unrevealed ${ids.length === 1 ? "ability" : "abilities"}` : "No ability assigned yet";
+  return `<div class="sk-progress-note"><strong>Next: ${TIER_NAMES[p.rank + 1]}</strong><span>${p.remaining.toFixed(1)} knowledge to go · ${prize}</span></div>`;
 }
 function skillFolio(e, r) {
   const p = skillProgressData(r), learned = (e.known || []).filter(id => SPELLS[id] && SPELLS[id].skill === r.id);
   const ids = p.nextTier == null ? [] : skillUnlocks(r, p.nextTier), visible = ids.filter(discovered);
-  const nextNames = visible.map(id => `<span class="sf-unlock" data-key="spell:${{id}"><img src="${{glyphOf(id)}" alt=""><b>${{SPELLS[id].name}</b></span>`).join("");
+  const nextNames = visible.map(id => `<span class="sf-unlock" data-key="spell:${id}"><img src="${glyphOf(id)}" alt=""><b>${SPELLS[id].name}</b></span>`).join("");
   const hidden = ids.length - visible.length;
-  const stepLabels = TIER_NAMES.map((name, i) => `<span class="${{i <= p.rank ? "reached" : ""} ${{i === p.rank ? "current" : ""}">${{name}</span>`).join("");
+  const stepLabels = TIER_NAMES.map((name, i) => `<span class="${i <= p.rank ? "reached" : ""} ${i === p.rank ? "current" : ""}">${name}</span>`).join("");
   const fill = p.value / 16 * 100;
   const next = p.nextTier == null
     ? `<div class="sf-next mastered"><small>MASTERY</small><b>All milestones reached</b></div>`
-    : `<div class="sf-next"><div class="sf-next-copy"><small>UP NEXT · ${{TIER_NAMES[p.rank + 1]}</small><b>${{nextNames || (hidden ? `${{hidden} new ${{hidden === 1 ? "ability" : "abilities"}` : "No new ability at this milestone")}</b></div><span class="sf-distance">${{p.remaining.toFixed(1)} <small>to go</small></span></div>`;
-  return `<section class="sk-folio ${{r.cls}">
-    <header class="sf-head" data-key="${{r.key}">
-      <span class="sf-emblem">${{skillIcon(r.id)}</span>
-      <span class="sf-title"><b>${{r.name}</b><small>${{SKILLS[r.id].desc}</small></span>
-      <span class="sf-rank">${{r.tier}</span>
+    : `<div class="sf-next"><div class="sf-next-copy"><small>UP NEXT · ${TIER_NAMES[p.rank + 1]}</small><b>${nextNames || (hidden ? `${hidden} new ${hidden === 1 ? "ability" : "abilities"}` : "No new ability at this milestone")}</b></div><span class="sf-distance">${p.remaining.toFixed(1)} <small>to go</small></span></div>`;
+  return `<section class="sk-folio ${r.cls}">
+    <header class="sf-head" data-key="${r.key}">
+      <span class="sf-emblem">${skillIcon(r.id)}</span>
+      <span class="sf-title"><b>${r.name}</b><small>${SKILLS[r.id].desc}</small></span>
+      <span class="sf-rank">${r.tier}</span>
     </header>
-    <div class="sf-meter" role="img" aria-label="${{r.name}: ${{p.value.toFixed(1)} of 16 knowledge, ${{r.tier} mastery">
-      <span class="sf-fill" style="width:${{fill.toFixed(1)}%"></span>
-      ${{TIER_NAMES.map((_, i) => `<i class="sf-node ${{i <= p.rank ? "reached" : ""}" style="left:${{i / 3 * 100}%"></i>`).join("")}
+    <div class="sf-meter" role="img" aria-label="${r.name}: ${p.value.toFixed(1)} of 16 knowledge, ${r.tier} mastery">
+      <span class="sf-fill" style="width:${fill.toFixed(1)}%"></span>
+      ${TIER_NAMES.map((_, i) => `<i class="sf-node ${i <= p.rank ? "reached" : ""}" style="left:${i / 3 * 100}%"></i>`).join("")}
     </div>
-    <div class="sf-labels">${{stepLabels}</div>
-    <div class="sf-meta"><span><small>KNOWLEDGE</small><b>${{p.value.toFixed(1)} / 16</b></span><span><small>ABILITIES LEARNED</small><b>${{learned.length}</b></span></div>
-    ${{next}
+    <div class="sf-labels">${stepLabels}</div>
+    <div class="sf-meta"><span><small>KNOWLEDGE</small><b>${p.value.toFixed(1)} / 16</b></span><span><small>ABILITIES LEARNED</small><b>${learned.length}</b></span></div>
+    ${next}
   </section>`;
 }
 function skillMilestonePath(e, r) {
@@ -2959,42 +2959,42 @@ function skillMilestonePath(e, r) {
     const learned = visible.filter(id => (e.known || []).includes(id));
     const hidden = ids.length - visible.length;
     const state = i < p.rank ? "reached" : i === p.rank ? "current" : "future";
-    const abilities = visible.map(id => `<span class="sm-ability ${{(e.known || []).includes(id) ? "learned" : "found"}" data-key="spell:${{id}"><img src="${{glyphOf(id)}" alt=""><b>${{SPELLS[id].name}</b></span>`).join("");
-    const unrevealed = hidden ? `<span class="sm-hidden">? ${{hidden} unrevealed</span>` : "";
+    const abilities = visible.map(id => `<span class="sm-ability ${(e.known || []).includes(id) ? "learned" : "found"}" data-key="spell:${id}"><img src="${glyphOf(id)}" alt=""><b>${SPELLS[id].name}</b></span>`).join("");
+    const unrevealed = hidden ? `<span class="sm-hidden">? ${hidden} unrevealed</span>` : "";
     const empty = !ids.length ? `<span class="sm-empty">No ability assigned</span>` : "";
-    return `<div class="sm-step ${{state}" data-key="rank:${{r.id}:${{i}">
-      <span class="sm-mark">${{i < p.rank ? "✓" : i === p.rank ? "◆" : i + 1}</span>
-      <span class="sm-tier"><b>${{name}</b><small>${{learned.length} learned</small></span>
-      <span class="sm-gifts">${{abilities}${{unrevealed}${{empty}</span>
-      <span class="sm-state">${{state === "current" ? "NOW" : state === "reached" ? "EARNED" : "LOCKED"}</span>
+    return `<div class="sm-step ${state}" data-key="rank:${r.id}:${i}">
+      <span class="sm-mark">${i < p.rank ? "✓" : i === p.rank ? "◆" : i + 1}</span>
+      <span class="sm-tier"><b>${name}</b><small>${learned.length} learned</small></span>
+      <span class="sm-gifts">${abilities}${unrevealed}${empty}</span>
+      <span class="sm-state">${state === "current" ? "NOW" : state === "reached" ? "EARNED" : "LOCKED"}</span>
     </div>`;
   }).join("");
-  return `<section class="sk-path ${{r.cls}">
-    <header class="sf-head" data-key="know:${{r.id}">
-      <span class="sf-emblem">${{skillIcon(r.id)}</span><span class="sf-title"><b>${{r.name}</b><small>${{SKILLS[r.id].desc}</small></span><span class="sf-rank">${{r.tier}</span>
+  return `<section class="sk-path ${r.cls}">
+    <header class="sf-head" data-key="know:${r.id}">
+      <span class="sf-emblem">${skillIcon(r.id)}</span><span class="sf-title"><b>${r.name}</b><small>${SKILLS[r.id].desc}</small></span><span class="sf-rank">${r.tier}</span>
     </header>
-    <div class="sm-track"><span style="width:${{(p.value / 16 * 100).toFixed(1)}%"></span></div>
-    <div class="sm-steps">${{steps}</div>
+    <div class="sm-track"><span style="width:${(p.value / 16 * 100).toFixed(1)}%"></span></div>
+    <div class="sm-steps">${steps}</div>
   </section>`;
 }
 function skillCard(e, r) {
   const hand = $("#game").dataset.skin === "satchel", at = rankIndex(r.k);
-  return `<section class="sk-card ${{r.cls}">
-    <div class="inv-head" data-key="${{r.key}">${{skillIcon(r.id)}<span>${{r.name}</span><span class="n"><b>${{r.tier}</b></span></div>
-    <p class="sk-desc">${{SKILLS[r.id].desc}</p>
-    <div class="know ${{hand ? "hand" : ""} ${{r.cls}" data-key="${{r.key}">${{hand ? knowBar(r) : quarters(r.k)}</div>
-    ${{skillProgressNote(r)}
-    <div class="sk-gives-labels">${{TIER_NAMES.map((name, i) => `<span class="${{i <= at ? "reached" : ""}">${{name}</span>`).join("")}</div>
-    <div class="sk-gives">${{[1, 2, 3, 4].map(t => `<div>${{tierGives(e, r.id, t)}</div>`).join("")}</div>
+  return `<section class="sk-card ${r.cls}">
+    <div class="inv-head" data-key="${r.key}">${skillIcon(r.id)}<span>${r.name}</span><span class="n"><b>${r.tier}</b></span></div>
+    <p class="sk-desc">${SKILLS[r.id].desc}</p>
+    <div class="know ${hand ? "hand" : ""} ${r.cls}" data-key="${r.key}">${hand ? knowBar(r) : quarters(r.k)}</div>
+    ${skillProgressNote(r)}
+    <div class="sk-gives-labels">${TIER_NAMES.map((name, i) => `<span class="${i <= at ? "reached" : ""}">${name}</span>`).join("")}</div>
+    <div class="sk-gives">${[1, 2, 3, 4].map(t => `<div>${tierGives(e, r.id, t)}</div>`).join("")}</div>
   </section>`;
 }
 function skillLadder(e, r, prefix) {
   const at = rankIndex(r.k), f = Math.min(16, Math.max(0, r.k)) / 16;
-  return `<section class="sk-ladder ${{r.cls}">
-    <div class="lad-head" data-key="${{r.key}">${{skillIcon(r.id)}<b style="font-weight:400">${{r.name}</b><span>${{r.tier}</span></div>
-    <div class="lad">${{ladderSVG(r.key, f)}${{TIER_NAMES.map((n, i) =>
-      `<div class="notch ${{i === at ? "here" : i > at ? "ahead" : ""}" data-key="${{prefix}:${{r.id}:${{i}" style="--at:${{(i / 3).toFixed(4)}"><span class="rk">${{n}</span></div>`).join("")}</div>
-    ${{skillProgressNote(r)}
+  return `<section class="sk-ladder ${r.cls}">
+    <div class="lad-head" data-key="${r.key}">${skillIcon(r.id)}<b style="font-weight:400">${r.name}</b><span>${r.tier}</span></div>
+    <div class="lad">${ladderSVG(r.key, f)}${TIER_NAMES.map((n, i) =>
+      `<div class="notch ${i === at ? "here" : i > at ? "ahead" : ""}" data-key="${prefix}:${r.id}:${i}" style="--at:${(i / 3).toFixed(4)}"><span class="rk">${n}</span></div>`).join("")}</div>
+    ${skillProgressNote(r)}
   </section>`;
 }
 /* the ladder's track, inked by hand like knowBar's first style turned upright: a wavering track, an ink wash rising
@@ -3343,13 +3343,13 @@ function abCodex(e) {
   const pick = abPickOf(mine, true), sp = SPELLS[pick];
   const row = id => {
     const a = SPELLS[id], state = abState(e, id);
-    return `<button type="button" class="ab-code-row ${{pick === id ? "on" : ""}" data-abpick="${{id}" aria-pressed="${{pick === id}">
-      ${{abMed(e, id)}<span class="ab-code-name"><b>${{a.name}</b><small>${{abCost(a)}</small></span>${{abTime(e, id, "ready")}
+    return `<button type="button" class="ab-code-row ${pick === id ? "on" : ""}" data-abpick="${id}" aria-pressed="${pick === id}">
+      ${abMed(e, id)}<span class="ab-code-name"><b>${a.name}</b><small>${abCost(a)}</small></span>${abTime(e, id, "ready")}
     </button>`;
   };
-  const school = g => `<section class="ab-code-school"><header>${{abGroupHead(g)}<span>${{abRankName(g)}</span></header><div>${{g.ids.map(row).join("")}</div></section>`;
+  const school = g => `<section class="ab-code-school"><header>${abGroupHead(g)}<span>${abRankName(g)}</span></header><div>${g.ids.map(row).join("")}</div></section>`;
   const body = groups.filter(g => g.ids.length).map(school).join("") + loose.map(row).join("");
-  return abHead(e, mine.length) + `<div class="ab-code-detail"><div class="ab-code-top">${{abMed(e, pick, "big")}<span><small>SELECTED ABILITY</small><b>${{sp.name}</b></span><span class="ab-code-state" data-live="abtime:${{pick}" data-st="${{abState(e,pick).st}">${{abState(e,pick).text || "READY"}</span></div>${{abDesc(pick, false)}</div>` + body;
+  return abHead(e, mine.length) + `<div class="ab-code-detail"><div class="ab-code-top">${abMed(e, pick, "big")}<span><small>SELECTED ABILITY</small><b>${sp.name}</b></span><span class="ab-code-state" data-live="abtime:${pick}" data-st="${abState(e,pick).st}">${abState(e,pick).text || "READY"}</span></div>${abDesc(pick, false)}</div>` + body;
 }
 // F: a larger two-column rune index with one shared description panel.
 function abRuneGrid(e) {
@@ -3357,13 +3357,13 @@ function abRuneGrid(e) {
   const pick = abPickOf(mine, true), sp = SPELLS[pick];
   const cell = id => {
     const a = SPELLS[id];
-    return `<button type="button" class="ab-rune-tile ${{pick === id ? "on" : ""}" data-abpick="${{id}" aria-pressed="${{pick === id}">
-      ${{abMed(e, id, "big")}<span class="ab-rune-name"><b>${{a.name}</b><small>${{abCost(a)}</small></span>${{abTime(e, id, "ready")}
+    return `<button type="button" class="ab-rune-tile ${pick === id ? "on" : ""}" data-abpick="${id}" aria-pressed="${pick === id}">
+      ${abMed(e, id, "big")}<span class="ab-rune-name"><b>${a.name}</b><small>${abCost(a)}</small></span>${abTime(e, id, "ready")}
     </button>`;
   };
-  const grids = groups.filter(g => g.ids.length).map(g => `<section class="ab-rune-school"><header>${{abGroupHead(g)}<small>${{abRankName(g)} · ${{g.ids.length}</small></header><div class="ab-rune-grid">${{g.ids.map(cell).join("")}</div></section>`).join("")
-    + (loose.length ? `<div class="ab-rune-grid">${{loose.map(cell).join("")}</div>` : "");
-  return abHead(e, mine.length) + grids + `<div class="ab-note ab-rune-note"><div class="top">${{abMed(e, pick)}<div><b>${{sp.name}</b><small>${{abFrom(sp)}</small></div></div><p>${{esc(sp.desc)}</p><div class="facts2"><span>${{abCost(sp)}</span>${{sp.dmg ? `<span>${{sp.dmg}</span>` : ""}${{abTime(e,pick)}</div></div>`;
+  const grids = groups.filter(g => g.ids.length).map(g => `<section class="ab-rune-school"><header>${abGroupHead(g)}<small>${abRankName(g)} · ${g.ids.length}</small></header><div class="ab-rune-grid">${g.ids.map(cell).join("")}</div></section>`).join("")
+    + (loose.length ? `<div class="ab-rune-grid">${loose.map(cell).join("")}</div>` : "");
+  return abHead(e, mine.length) + grids + `<div class="ab-note ab-rune-note"><div class="top">${abMed(e, pick)}<div><b>${sp.name}</b><small>${abFrom(sp)}</small></div></div><p>${esc(sp.desc)}</p><div class="facts2"><span>${abCost(sp)}</span>${sp.dmg ? `<span>${sp.dmg}</span>` : ""}${abTime(e,pick)}</div></div>`;
 }
 function abilitiesPage(e) {
   const take = { list: abList, medallions: abMedallions, ladders: abLadders, byuse: abByUse, codex: abCodex, runes: abRuneGrid }[S.abLayout];
