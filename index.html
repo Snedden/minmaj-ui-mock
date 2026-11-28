@@ -194,7 +194,7 @@ img { display: block; }
 /* the tab box: tabs are bookmark tongues on the box's top rule */
 /* The tab box grows with the panel up to a limit (dev, 26 Nov): 428 px in all, so its page is at most 386 px tall,
    40 less than it stood on the mock's usual window. A page with more than that scrolls. */
-.tabbox { flex: 1; min-height: 160px; max-height: 398px /* 30 px shorter (dev, 28 Nov) */; display: flex; flex-direction: column; }
+.tabbox { flex: 1; min-height: 160px; max-height: 353px /* fits the Inventory page with a small buffer (dev, 28 Nov: was 428) */; display: flex; flex-direction: column; }
 .tabbox.fixed { flex: none; }
 .tabs { display: flex; gap: 2px; padding-left: 4px; }
 .tabs button {
@@ -1003,7 +1003,11 @@ img { display: block; }
 .game[data-skin="satchel"] .def .g { font-family: var(--display); }
 .game[data-skin="satchel"] .defences { gap: 2px; }
 .game[data-skin="satchel"] .facts dt { font-family: var(--display); }
-.game[data-skin="satchel"] .camera { margin: 0 8px 10px; border: 12px solid transparent; border-image: var(--leather-plain); border-radius: 0; box-shadow: none; height: 138px; }
+.game[data-skin="satchel"] .camera { margin: 0 8px 10px; border: 12px solid transparent; border-image: var(--leather-plain); border-radius: 0; box-shadow: none; height: 170px; }
+/* 28 Nov (dev): the board no longer stretches to the panel's foot. The sheet is as tall as what it holds (the tab
+   panel a fixed 353 px), and the camera follows right under it; the spare height collects at the bottom. */
+.game[data-skin="satchel"] .panel > .sheet { flex: 0 1 auto; }
+.game[data-skin="satchel"] .panel > .sheet > .tabbox { flex: 0 1 auto; height: 353px; }
 .game[data-skin="satchel"] .camera .cap { font-family: var(--display); }
 .game[data-skin="satchel"] .camera .go { background: var(--or); font-family: var(--display); }
 .game[data-skin="satchel"] .ribbon { height: 34px; background: #4D3C2E; box-shadow: inset 0 3px 0 #2B2118, inset 0 6px 0 #6E5845; color: #F6EBD2; }
