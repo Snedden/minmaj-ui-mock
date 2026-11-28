@@ -1794,6 +1794,8 @@ body:has(.game:not([data-skin="satchel"])) .tabbox-pick { display: none; }
 }
 
 
+.sm-step { width:100%; border-top:0; border-left:0; border-right:0; text-align:left; font:inherit; background:none; }
+.sf-unlock > span { font:400 12px var(--display); }
 /* Progression study layouts — quiet parchment, dark ink, school colour used sparingly. */
 .sk-folio, .sk-path { --sf-accent:var(--kn-elem,var(--vert)); margin:0 0 10px; padding:8px 9px 9px; border:1px solid color-mix(in srgb,var(--ink) 18%,transparent); border-radius:5px; background:linear-gradient(160deg,#FFFDF5 0%,#F0E7D3 100%); box-shadow:0 1px 2px #2b21180d; color:var(--ink); }
 .sk-folio.weapon, .sk-path.weapon { --sf-accent:#8A6540; }
@@ -2930,7 +2932,7 @@ function skillProgressNote(r) {
 function skillFolio(e, r) {
   const p = skillProgressData(r), learned = (e.known || []).filter(id => SPELLS[id] && SPELLS[id].skill === r.id);
   const ids = p.nextTier == null ? [] : skillUnlocks(r, p.nextTier), visible = ids.filter(discovered);
-  const nextNames = visible.map(id => `<span class="sf-unlock" data-key="spell:${id}"><img src="${glyphOf(id)}" alt=""><b>${SPELLS[id].name}</b></span>`).join("");
+  const nextNames = visible.map(id => `<span class="sf-unlock" data-key="spell:${id}"><img src="${glyphOf(id)}" alt=""><span>${SPELLS[id].name}</span></span>`).join("");
   const hidden = ids.length - visible.length;
   const stepLabels = TIER_NAMES.map((name, i) => `<span class="${i <= p.rank ? "reached" : ""} ${i === p.rank ? "current" : ""}">${name}</span>`).join("");
   const fill = p.value / 16 * 100;
@@ -2962,12 +2964,12 @@ function skillMilestonePath(e, r) {
     const abilities = visible.map(id => `<span class="sm-ability ${(e.known || []).includes(id) ? "learned" : "found"}" data-key="spell:${id}"><img src="${glyphOf(id)}" alt=""><b>${SPELLS[id].name}</b></span>`).join("");
     const unrevealed = hidden ? `<span class="sm-hidden">? ${hidden} unrevealed</span>` : "";
     const empty = !ids.length ? `<span class="sm-empty">No ability assigned</span>` : "";
-    return `<div class="sm-step ${state}" data-key="rank:${r.id}:${i}">
+    return `<button type="button" class="sm-step ${state}" data-key="rank:${r.id}:${i}" aria-label="${name} mastery milestone, ${state}">
       <span class="sm-mark">${i < p.rank ? "✓" : i === p.rank ? "◆" : i + 1}</span>
       <span class="sm-tier"><b>${name}</b><small>${learned.length} learned</small></span>
       <span class="sm-gifts">${abilities}${unrevealed}${empty}</span>
       <span class="sm-state">${state === "current" ? "NOW" : state === "reached" ? "EARNED" : "LOCKED"}</span>
-    </div>`;
+    </button>`;
   }).join("");
   return `<section class="sk-path ${r.cls}">
     <header class="sf-head" data-key="know:${r.id}">
@@ -4025,7 +4027,7 @@ document.addEventListener("click", ev => {
   }
   const chip = t.closest("[data-chip]"); if (chip) { S.chip = chip.dataset.chip; if ($("#veil").contains(chip)) refreshBookInfo(); else refreshCard(); return; }
   const ab = t.closest("[data-abpick]");
-  if (ab) { const id = ab.dataset.abpick; S.abPick[S.sel] = S.abLayout !== "medallions" && abPickOf(abKnown(ALL[S.sel]).mine) === id ? null : id; closeCard(); render(); return; }
+  if (ab) { const id = ab.dataset.abpick, keepPick = ["medallions", "codex", "runes"].includes(S.abLayout); S.abPick[S.sel] = !keepPick && abPickOf(abKnown(ALL[S.sel]).mine) === id ? null : id; closeCard(); render(); return; }
   const part = t.closest("[data-key]");
   if (part && $("#veil .page.right")?.contains(part)) { S.bookPick = part.dataset.key; S.chip = null; refreshBookInfo(); return; }
   if (part && part.closest("[data-describeonly]")) return; // it only describes itself, in the footer bar
