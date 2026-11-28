@@ -194,7 +194,7 @@ img { display: block; }
 /* the tab box: tabs are bookmark tongues on the box's top rule */
 /* The tab box grows with the panel up to a limit (dev, 26 Nov): 428 px in all, so its page is at most 386 px tall,
    40 less than it stood on the mock's usual window. A page with more than that scrolls. */
-.tabbox { flex: 1; min-height: 160px; max-height: 428px; display: flex; flex-direction: column; }
+.tabbox { flex: 1; min-height: 160px; max-height: 398px /* 30 px shorter (dev, 28 Nov) */; display: flex; flex-direction: column; }
 .tabbox.fixed { flex: none; }
 .tabs { display: flex; gap: 2px; padding-left: 4px; }
 .tabs button {
@@ -293,8 +293,11 @@ img { display: block; }
 /* a skill bar's rank names are buttons too (Bars layout, 27 Nov) */
 .kn-svg .kn-rank[data-key] { cursor: var(--cur-hover, pointer); }
 .kn-svg .kn-rank[data-key]:hover, .kn-svg .kn-rank.picked { fill: var(--or) !important; opacity: 1 !important; }
+.kn-svg .kn-rank-ico.ahead { opacity: .45; filter: grayscale(1); }
+.kn-svg .kn-rank-ico.here { filter: drop-shadow(0 0 2px #E2B22CAA); }
+.kn-svg .kn-rank-ico[data-key]:hover, .kn-svg .kn-rank-ico.picked { opacity: 1 !important; filter: drop-shadow(0 0 2.5px #E2B22C); }
 /* an ability in a rank's card: its slot, its name, a line about it */
-.sc-abil { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 6px; }
+.sc-abil, .game ul.sc-abil { list-style: none; margin: 12px 0 10px; padding: 0; display: grid; gap: 12px; } /* .game ul. beats .card ul */
 .sc-abil li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
 .sc-abil .slot { width: 34px; height: 34px; cursor: inherit; }
 .sc-abil b { display: block; font: 400 14px var(--display); color: var(--ink); }
@@ -1468,12 +1471,12 @@ body:has(.game:not([data-skin="satchel"])) .tabbox-pick { display: none; }
 .game[data-skin="satchel"] .card .card-x:hover { color: #26201A; background: #26201A12; }
 .game[data-skin="satchel"] .card .sc-top { padding-right: 20px; }
 .game[data-skin="satchel"] .card .foot { display: none; }
-.game[data-skin="satchel"] .sc-head { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
-.game[data-skin="satchel"] .sc-ico { width: 46px; height: 46px; object-fit: contain; margin-top: 2px; filter: drop-shadow(0 2px 0 #0003); }
+.game[data-skin="satchel"] .sc-head { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #5A46323a; }
+.game[data-skin="satchel"] .sc-ico { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 0 #0003); }
 .game[data-skin="satchel"] .sc-top { display: flex; align-items: baseline; gap: 8px; }
 .game[data-skin="satchel"] .sc-top h4 { margin: 0; font: 700 18px/1.15 "Alegreya Sans", var(--ui); color: var(--ink); }
 .game[data-skin="satchel"] .sc-cost { margin-left: auto; font: 700 15px var(--display); color: var(--azure); white-space: nowrap; }
-.game[data-skin="satchel"] .sc-desc { margin: 4px 0 0; font: 400 15px/1.3 "Alegreya Sans", var(--ui); color: var(--ink); }
+.game[data-skin="satchel"] .sc-desc { margin: 8px 0 0; font: 400 15px/1.3 "Alegreya Sans", var(--ui); color: var(--ink); }
 .game[data-skin="satchel"] .sc-more { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 13px; color: var(--ink-soft); }
 .game[data-skin="satchel"] .sc-foot {
   display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1.5px solid #26201A55;
@@ -1715,8 +1718,11 @@ body:has(.game:not([data-skin="satchel"])) .tabbox-pick { display: none; }
 .ab-med.big { width: 46px; height: 46px; }
 .ab-med.tiny { width: 26px; height: 26px; }
 .ab-med.tiny .ab-sweep { inset: 2px; }
-.ab-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 2px; border: 0; border-bottom: 1px dashed #5A46323a; background: none; text-align: left; cursor: pointer; }
-.ab-row:hover, .ab-cell:hover { background: #5A463214; }
+.ab-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 2px; border: 0; border-bottom: 1px dashed #5A46323a; background: none; text-align: left; cursor: var(--cur-hover, pointer); }
+.ab-row:hover { background: #5A463214; }
+/* a medallion glows gold under the pointer, as the rank icons do; the cell itself does not change */
+.ab-cell:hover .ab-med, .ab-cell.picked .ab-med { filter: drop-shadow(0 0 3px #E2B22C) drop-shadow(0 0 1px #E2B22C); }
+.ab-cell.picked { background: none !important; box-shadow: none !important; }
 .ab-nm { flex: 1; min-width: 0; display: grid; line-height: 1.1; }
 .ab-nm b { font: 400 17px var(--display); }
 .ab-nm small { font-size: 12px; color: var(--ink-soft); }
@@ -1729,10 +1735,29 @@ body:has(.game:not([data-skin="satchel"])) .tabbox-pick { display: none; }
 .ab-gh2::before, .ab-gh2::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 .ab-gh2 .ab-ico { width: 18px; height: 18px; }
 .ab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
-.ab-cell { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 1px 4px; border: 0; background: none; border-radius: 8px; cursor: pointer; }
+.ab-cell { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 1px 4px; border: 0; background: none; border-radius: 8px; cursor: var(--cur-hover, pointer); }
 .ab-cell.on, .ab-row[aria-expanded="true"] { background: #5A46321f; }
 .ab-cell .n { font: 400 13px/1.05 var(--display); text-align: center; min-height: 27px; }
 .ab-cell .ab-time { font-size: 11px; min-height: 13px; }
+.ab-sec { border-bottom: 1px solid var(--rule); }
+.ab-sechead { display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px 2px 5px; border: 0; background: none; cursor: var(--cur-hover, pointer); text-align: left; font: 400 16px var(--display); }
+/* the skill name warms and glows under the pointer; nothing else changes */
+.ab-sechead > span { transition: color .12s, text-shadow .12s; }
+.ab-sechead:hover > span { color: #7A3E0E; text-shadow: 0 0 6px #E2B22Ccc, 0 0 1px #E2B22C; }
+.ab-sechead small { margin-left: auto; font-size: 12px; color: var(--ink-soft); }
+.ab-sechead .ab-ico { width: 18px; height: 18px; }
+.ab-chev { width: 16px; height: 16px; flex: none; margin-right: 2px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: rotate .15s; }
+.ab-sec:not(.open) .ab-chev { rotate: -90deg; }
+.ab-sec.open .ab-grid { padding-bottom: 6px; }
+.ab-secrow { display: flex; align-items: center; }
+.ab-secrow .ab-sechead { flex: 1; min-width: 0; }
+.ab-rank { flex: none; width: 30px; height: 30px; padding: 2px; border: 0; background: none; cursor: var(--cur-hover, pointer); border-radius: 50%; }
+.ab-rank img { width: 100%; height: 100%; }
+.ab-rank:hover, .ab-rank.picked { filter: drop-shadow(0 0 3px #E2B22C) drop-shadow(0 0 1px #E2B22C); background: none !important; box-shadow: none !important; }
+.ab-rank:focus-visible { outline: 2px solid #8A4B12; }
+.ab-more .ab-med b { font: 400 18px var(--display); color: var(--ink); }
+.ab-more .ab-med { opacity: .85; }
+.ab-sechead:focus-visible { outline: 2px solid #8A4B12; outline-offset: -2px; }
 .ab-note { margin-top: 10px; padding: 10px 12px; display: grid; gap: 6px; border-radius: 3px; background: #F7EEDA; box-shadow: 0 0 0 1.5px #2B2118, 0 3px 0 #0002; }
 .ab-note .top { display: flex; gap: 10px; align-items: center; }
 .ab-note b { display: block; font: 400 19px/1 var(--display); }
@@ -1754,7 +1779,7 @@ body:has(.game:not([data-skin="satchel"])) .tabbox-pick { display: none; }
 .ab-use { display: flex; align-items: baseline; gap: 8px; font: 400 17px var(--display); padding: 8px 2px 3px; margin-bottom: 5px; border-bottom: 1px solid var(--rule); }
 .ab-use small { margin-left: auto; font-size: 12px; color: var(--ink-soft); }
 .ab-slips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 6px; }
-.ab-slip { display: flex; align-items: center; gap: 5px; min-width: 0; height: 44px; padding: 0 2px; cursor: pointer; text-align: left; background: none; border: 9px solid transparent; border-image: url("art/satchel/label.png") 12 fill / 9px stretch; }
+.ab-slip { display: flex; align-items: center; gap: 5px; min-width: 0; height: 44px; padding: 0 2px; cursor: var(--cur-hover, pointer); text-align: left; background: none; border: 9px solid transparent; border-image: url("art/satchel/label.png") 12 fill / 9px stretch; }
 .ab-slip .tx { display: grid; min-width: 0; line-height: 1.05; }
 .ab-slip b { font: 400 13px var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ab-slip .ab-time { font-size: 10px; }
@@ -2691,10 +2716,12 @@ function tierLabels(k, xs, y, anchor = "middle") {
    r.rankPrefix each name is clickable and opens that rank's card ("rank" on the board, "rankall" in the book) */
 function rankLabels(r, x0, w, y) {
   const at = rankIndex(r.k), id = r.id || r.key.split(":")[1];
+  // 28 Nov (dev): the four ranks as icons at their notches, not names; the rank he holds a size up. A rank ahead is
+  // greyed. The name lives in data-rank and the card, not on screen.
   return TIER_NAMES.map((n, i) => {
-    const anchor = i === 0 ? "start" : i === 3 ? "end" : "middle";
+    const size = i === at ? 21 : 17, cx = i === 0 ? x0 + 10 : i === 3 ? x0 + w - 10 : x0 + w * i / 3;
     const key = r.rankPrefix ? ` data-key="${r.rankPrefix}:${id}:${i}"` : "";
-    return `<text class="kn-rank${i === at ? " here" : ""}"${key} x="${x0 + w * i / 3}" y="${y}" text-anchor="${anchor}" style="font-family:MedievalSharp,Georgia,serif;font-size:12.5px;fill:var(--kn-ink);opacity:${i <= at ? .95 : .45}">${n}</text>`;
+    return `<image class="kn-rank kn-rank-ico${i === at ? " here" : i > at ? " ahead" : ""}"${key} data-rank="${n}" href="${RANK_ICON(i)}" x="${(cx - size / 2).toFixed(1)}" y="${(y - 5.5 - size / 2).toFixed(1)}" width="${size}" height="${size}"/>`;
   }).join("");
 }
 function knowBar(r) {
@@ -2762,7 +2789,9 @@ function knowRow(r) {
   if ($("#game").dataset.skin === "satchel") {
     const [kind, id] = r.key.split(":");
     const icoName = kind === "lore" ? "skull" : SKILL_ICO[id];
-    return `<div class="know hand ${r.cls} ${r.none ? "none" : ""}" data-key="${r.key}"><span class="t">${icoName ? ico(icoName, "kn-ico") : ""}${r.name}</span><span class="tier">${r.tier}</span>${knowBar(r)}</div>`;
+    // a skill's rank is shown by its notch icons, so its name is not said again beside the title (28 Nov)
+    const tier = r.band === "Skills" && r.rankPrefix ? "" : `<span class="tier">${r.tier}</span>`;
+    return `<div class="know hand ${r.cls} ${r.none ? "none" : ""}" data-key="${r.key}"><span class="t">${icoName ? ico(icoName, "kn-ico") : ""}${r.name}</span>${tier}${knowBar(r)}</div>`;
   }
   return `<div class="know ${r.cls} ${r.none ? "none" : ""}" data-key="${r.key}"><span class="t">${r.name}</span><span class="tier">${r.tier}</span>${quarters(r.k)}</div>`;
 }
@@ -3045,20 +3074,22 @@ function spellList(e) {
    cannot afford is pale. A click picks an ability and shows its words in the take's own place, not in a floating card.
    The "Abilities tab" and "Wizard is" pickers switch them. */
 const GLYPHS = ["arcaneSpark", "energyBlast", "teleport", "resistMagic", "arcaneVolley", "disintegrate", "fireShield", "firebolt", "fireBlast", "ignite", "inferno"];
+const RANK_FILES = ["basic", "advanced", "expert", "master"];
+const RANK_ICON = i => `art/rank-${RANK_FILES[i]}.svg`;
 const glyphOf = id => GLYPHS.includes(id) ? `art/g-${id}.svg` : icon(SPELLS[id].icon || id);
 const HOLDER = { arcane: "Arcanist", fire: "Pyromancer", ice: "Hydromancer", longSwords: "Swordsman", shields: "Shieldbearer", longbows: "Archer", navigation: "Pathfinder" };
 const abSecs = v => (v % 1 ? v.toFixed(1) : String(v)) + " s";
 function abState(e, id) {
   const sp = SPELLS[id], run = (e.ench || []).find(x => x.spell === id && x.left > 0), cd = (e.cds || {})[id] || 0;
-  if (run) return { st: "active", text: Math.ceil(run.left) + " s left", pct: 0 };
-  if (cd > 0) return { st: "cool", text: abSecs(Math.round(cd * 10) / 10), pct: Math.min(100, cd / sp.cd * 100) };
-  if (e.mp && sp.mana > e.mp[0]) return { st: "low", text: "needs " + sp.mana, pct: 0 };
-  return { st: "ready", text: "", pct: 0 };
+  if (run) return { st: "active", text: Math.ceil(run.left) + " s left", pct: 0, left: Math.ceil(run.left) };
+  if (cd > 0) return { st: "cool", text: abSecs(Math.round(cd * 10) / 10), pct: Math.min(100, cd / sp.cd * 100), left: Math.ceil(cd) };
+  if (e.mp && sp.mana > e.mp[0]) return { st: "low", text: "needs " + sp.mana, pct: 0, left: 0 };
+  return { st: "ready", text: "", pct: 0, left: 0 };
 }
 const sweepOf = s => s.pct ? `conic-gradient(#2B21188c 0 ${s.pct.toFixed(1)}%, transparent ${s.pct.toFixed(1)}% 100%)` : "none";
 function abMed(e, id, size = "") {
   const s = abState(e, id);
-  return `<span class="ab-med ${size}" data-live="abmed:${id}" data-st="${s.st}"><img src="${glyphOf(id)}" alt=""><i class="ab-sweep" style="background:${sweepOf(s)}"></i></span>`;
+  return `<span class="ab-med ${size}" data-live="abmed:${id}" data-st="${s.st}" data-left="${s.left}"><img src="${glyphOf(id)}" alt=""><i class="ab-sweep" style="background:${sweepOf(s)}"></i></span>`;
 }
 function abTime(e, id, idle = "") {
   const s = abState(e, id);
@@ -3098,16 +3129,31 @@ function abList(e) {
   return abHead(e, mine.length) + groups.filter(g => g.ids.length).map(g =>
     `<div class="ab-gh">${abGroupHead(g)}<small>${abRankName(g)}</small></div>${g.ids.map(row).join("")}`).join("") + loose.map(row).join("");
 }
-// B: medallions four across, and one note at the foot for the picked one
+/* B: medallions, one skill open at a time (dev, 28 Nov: no scrolling, no note at the foot).
+   Second pass, same day (dev): show, don't tell. One row per skill: up to three medallions (his highest ranks), then a
+   "+N" that opens his book at Abilities, like the Equipped row's "Row + more" (in the game, the package's slot row).
+   No seconds under a medallion (the sweep and the gold ring say it), no count or mana line, the rank as four ink
+   diamonds, a hand-drawn arrow. A closed header marks one running (gold) or cooling (ink). A click pins the card. */
+const AB_ROW = 3;
+const abArrow = `<svg class="ab-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 5.4c1.5 1.1 3 2.7 4.6 4.6.3.4.6.4.9 0 1.4-1.8 3-3.5 5.2-5.1"/></svg>`;
+// the skill's rank as its rank icon (the same four as the Skills tab's notches); a click pins that rank's card
+const abRankIcon = g => `<button type="button" class="ab-rank" data-key="rank:${g.skill}:${g.rank}" data-rank="${TIER_NAMES[g.rank]}" aria-label="${TIER_NAMES[g.rank]} ${SKILLS[g.skill].name}"><img src="${RANK_ICON(g.rank)}" alt=""></button>`;
 function abMedallions(e) {
   const { mine, groups, loose } = abKnown(e); if (!mine.length) return abNone;
-  const pick = abPickOf(mine, true), sp = SPELLS[pick];
-  const cell = id => `<button type="button" class="ab-cell ${pick === id ? "on" : ""}" data-abpick="${id}" aria-pressed="${pick === id}">${abMed(e, id, "big")}<span class="n">${SPELLS[id].name}</span>${abTime(e, id)}</button>`;
-  const grids = groups.filter(g => g.ids.length).map(g => `<div class="ab-gh2">${abGroupHead(g)}<span>· ${TIER_NAMES[g.rank]}</span></div><div class="ab-grid">${g.ids.map(cell).join("")}</div>`).join("")
-    + (loose.length ? `<div class="ab-grid">${loose.map(cell).join("")}</div>` : "");
-  const note = `<div class="ab-note"><div class="top">${abMed(e, pick)}<div><b>${sp.name}</b><small>${abFrom(sp)}</small></div></div>
-    <p>${esc(sp.desc)}</p><div class="facts2"><span>${sp.mana ? sp.mana + " mana" : "free"}</span>${sp.cd ? `<span>every ${abSecs(sp.cd)}</span>` : ""}${sp.dmg ? `<span>${sp.dmg}</span>` : ""}${abTime(e, pick)}</div></div>`;
-  return abHead(e, mine.length) + grids + note;
+  const shown = groups.filter(g => g.ids.length);
+  // one open by default; null once he has closed them all (dev, 28 Nov: closing every section is allowed)
+  const chosen = S.abOpen[S.sel];
+  const open = chosen === null ? null : shown.some(g => g.skill === chosen) ? chosen : shown[0] && shown[0].skill;
+  const cell = id => `<button type="button" class="ab-cell" data-key="spell:${id}">${abMed(e, id, "big")}<span class="n">${SPELLS[id].name}</span></button>`;
+  const more = (n, hidden) => `<button type="button" class="ab-cell ab-more" data-openbook="skills" data-hidden="${hidden.join(" ")}" aria-label="${n} more abilities: open the book at Abilities"><span class="ab-med big"><b>+${n}</b></span><span class="n"></span></button>`;
+  const row = ids => { const tier = id => SPELLS[id].innate ? 0 : SPELLS[id].tier;
+    const keep = ids.length > AB_ROW ? new Set([...ids].sort((a, b) => tier(b) - tier(a)).slice(0, AB_ROW)) : new Set(ids);
+    return `<div class="ab-grid">${ids.filter(id => keep.has(id)).map(cell).join("")}${ids.length > AB_ROW ? more(ids.length - AB_ROW, ids.filter(id => !keep.has(id))) : ""}</div>`; };
+  const sections = shown.map(g => { const isOpen = g.skill === open;
+    return `<section class="ab-sec ${isOpen ? "open" : ""}"><div class="ab-secrow"><button type="button" class="ab-sechead" data-abopen="${g.skill}" aria-expanded="${isOpen}">
+      ${abArrow}${abGroupHead(g)}</button>${abRankIcon(g)}</div>
+      ${isOpen ? row(g.ids) : ""}</section>`; }).join("");
+  return sections + (loose.length ? row(loose) : "");
 }
 // C: each skill's rank bar, its abilities hanging under the notch that gave them (Skills and Abilities in one tab)
 function abLadders(e) {
@@ -3320,7 +3366,7 @@ function describe(key) {
       const lines = [sp.desc, sp.passive ? "Always on." : `${sp.mana ? sp.mana + " mana" : "Free"}, recharges in ${secs(sp.cd)}${sp.cast ? `, cast in ${secs(sp.cast)}` : ""}`];
       if (sp.dmg) lines.push(`Damage ${sp.dmg}`);
       if (!known) lines.push(technique ? `Comes with ${TIERS[sp.tier]} ${SKILLS[sp.skill].name}.` : `Needs ${TIERS[sp.tier]} ${SKILLS[sp.skill].name}, taught at the University.`);
-      return { kind: technique ? "Technique" : "Spell", icon: icon(sp.icon || a), title: `${sp.name}`, sub: `${SKILLS[sp.skill].name}, ${TIERS[sp.tier]}`, lines,
+      return { kind: technique ? "Technique" : "Spell", icon: glyphOf(a), title: `${sp.name}`, sub: `${SKILLS[sp.skill].name}, ${TIERS[sp.tier]}`, lines,
         cost: sp.mana ? `MP ${sp.mana}` : "Free", fact: sp.dmg ? `Damage: ${sp.dmg}` : sp.passive ? "Always on" : `Recharge: ${secs(sp.cd)}`, tag: SKILLS[sp.skill].name, tagColor: SKILL_TILE[sp.skill], state: !known ? "Not learnt" : run ? `Running, ${secs(run.left)} left` : cd > 0 ? `Recharging, ready in ${secs(cd)}` : e.mp && e.mp[0] < sp.mana ? "Not enough mana" : "Ready" };
     }
     case "recipe": case "brecipe": return recipeCard(a);
@@ -3364,29 +3410,20 @@ function describe(key) {
 /* A rank's card (27 Nov, second pass). On the board: the abilities he has LEARNT at this rank, each with a line
    about it. In the book (every): every ability of the rank in three flavours: learnt; known to the kingdom but not
    learnt by him (faded); undiscovered ("?", no name). A rank with nothing designed yet shows one "?" in the book. */
+/* A rank's card (28 Nov, the rule as built on skills-system): a rank gives its abilities with it, so the card names
+   them all, his or still ahead. Basic also says what holding the skill lets him do. No efficiency bonus is built per
+   rank, so none is claimed. `every` (the book) and the board read the same. */
 function rankCard(e, skillId, i, every) {
   const s = e.skills.find(x => x.id === skillId); if (!s) return null;
   const sk = SKILLS[skillId], at = rankIndex(s.know), name = `${TIER_NAMES[i]} ${sk.name}`;
-  const weapon = sk.kind === "weapon", noun = weapon ? "technique" : sk.kind === "craft" ? "recipe" : "spell";
-  const ids = Object.keys(SPELLS).filter(id => SPELLS[id].skill === skillId && SPELLS[id].tier === i + 1);
-  const knows = id => (e.known || []).includes(id);
-  const learnt = ids.filter(knows);
+  const opens = { element: `Lets him cast ${sk.name} spells.`, weapon: `Lets him use ${sk.name} techniques.`, craft: `Lets him work at ${sk.name}.` }[sk.kind] || "";
+  const ids = Object.keys(SPELLS).filter(id => SPELLS[id].skill === skillId && SPELLS[id].tier === i + 1 && !SPELLS[id].tome);
   const clean = t => t.replace(" " + PLACEHOLDER, "");
-  const undiscovered = { flavour: "unknown", name: "Not yet discovered", text: weapon ? "No hero has earned it yet." : "Research at the University may find it." };
-  const abilities = (every ? ids : learnt).map(id => {
-    const sp = SPELLS[id];
-    if (knows(id)) return { flavour: "known", img: icon(sp.icon || id), name: sp.name, text: clean(sp.desc) };
-    if (discovered(id)) return { flavour: "seen", img: icon(sp.icon || id), name: sp.name, text: weapon ? `Comes with ${name}.` : `Not learnt. Taught at the University, from ${name}.` };
-    return undiscovered;
-  });
-  if (every && !ids.length) abilities.push(undiscovered);
+  const abilities = ids.map(id => ({ flavour: i <= at ? "known" : "seen", img: glyphOf(id), name: SPELLS[id].name, text: clean(SPELLS[id].desc) }));
   const third = 16 / 3, toNext = Math.round(Math.max(0, Math.min(1, (s.know - at * third) / third)) * 100);
-  const state = i === 0 ? "Held since he was recruited." : i <= at ? "Reached." : i === at + 1 ? `${toNext}% of the way there from ${TIER_NAMES[at]}.` : "Not reached yet.";
-  const lines = [state];
-  if (!abilities.length) lines.push(`He has learnt no ${noun} at this rank yet. His book shows what the kingdom knows of it.`);
-  return { kind: "Rank", icon: icon(sk.icon), title: name, lines, abilities,
-    fact: `${learnt.length} ${noun}${learnt.length === 1 ? "" : "s"} learnt`,
-    tag: sk.name, tagColor: SKILL_TILE[skillId] };
+  const state = i <= at ? "Reached" : i === at + 1 ? `${toNext}% of the way there` : "Not reached yet";
+  return { kind: "Rank", icon: RANK_ICON(i), title: name, lines: [i === 0 ? opens : ""], abilities,
+    fact: state, tag: sk.name, tagColor: SKILL_TILE[skillId] };
 }
 function recipeCard(id) {
   const r = RECIPES[id];
@@ -3452,9 +3489,10 @@ function satchelInfo(d, inCard) {
   const fact = d.fact || d.state || "";
   const restLines = rest.filter(l => !fact.replace(":", "").includes(l)).concat(d.fact && d.state ? [d.state] : []); // the footer's fact is not said twice
   const tag = d.tag || d.kind;
+  // 28 Nov (dev): the icon and the title on one line, a rule under them, then the words
   return `<div class="sc-head">${d.icon ? `<img class="sc-ico" src="${d.icon}" alt="">` : ""}<div class="sc-titles">
-      <div class="sc-top"><h4>${esc(d.title)}</h4>${d.cost ? `<span class="sc-cost">${esc(d.cost)}</span>` : ""}</div>
-      ${desc ? `<p class="sc-desc">${esc(desc)}</p>` : ""}</div></div>
+      <div class="sc-top"><h4>${esc(d.title)}</h4>${d.cost ? `<span class="sc-cost">${esc(d.cost)}</span>` : ""}</div></div></div>
+    ${desc ? `<p class="sc-desc">${esc(desc)}</p>` : ""}
     ${d.abilities && d.abilities.length ? `<ul class="sc-abil">${d.abilities.map(x => `<li class="${x.flavour}">${slot(x.flavour === "unknown" ? { unknown: true } : { img: x.img, faded: x.flavour === "seen" })}<div><b>${esc(x.name)}</b><span>${esc(x.text)}</span></div></li>`).join("")}</ul>` : ""}
     ${chips}${restLines.length ? `<ul class="sc-more">${restLines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
     <div class="sc-foot"><span class="sc-fact">${esc(fact)}</span>${tag ? `<span class="sc-tag" style="--tag:${d.tagColor || "#5D7B44"}">${esc(tag)}</span>` : ""}</div>
@@ -3719,7 +3757,7 @@ function live() {
       const run = e.ench.some(x => x.spell === a && x.left > 0);
       el.textContent = run ? "running" : (e.cds[a] || 0) > 0 ? "recharging" : abilityNote(sp);
     }
-    else if (k === "abmed") { const s = abState(e, a); if (el.dataset.st !== s.st) el.dataset.st = s.st; el.lastElementChild.style.background = sweepOf(s); }
+    else if (k === "abmed") { const s = abState(e, a); if (el.dataset.st !== s.st) el.dataset.st = s.st; if (el.dataset.left !== String(s.left)) el.dataset.left = s.left; el.lastElementChild.style.background = sweepOf(s); }
     else if (k === "abtime") { const s = abState(e, a); if (el.dataset.st !== s.st) el.dataset.st = s.st; const tx = s.text || el.dataset.idle || ""; if (el.textContent !== tx) el.textContent = tx; }
     else if (k === "grant") { const g = UNI.grants[a]; el.style.width = g ? g.progress * 100 + "%" : "0"; }
     else if (k === "grantnote") { const g = UNI.grants[a]; if (g) el.textContent = g.by ? "researching " + pct(g.progress) : "waiting for a scholar"; }
@@ -3798,6 +3836,8 @@ document.addEventListener("click", ev => {
     return;
   }
   const chip = t.closest("[data-chip]"); if (chip) { S.chip = chip.dataset.chip; if ($("#veil").contains(chip)) refreshBookInfo(); else refreshCard(); return; }
+  const abOpen = t.closest("[data-abopen]");
+  if (abOpen) { const k = abOpen.dataset.abopen; S.abOpen[S.sel] = abOpen.getAttribute("aria-expanded") === "true" ? null : k; closeCard(); render(); return; }
   const ab = t.closest("[data-abpick]");
   if (ab) { const id = ab.dataset.abpick; S.abPick[S.sel] = S.abLayout !== "medallions" && abPickOf(abKnown(ALL[S.sel]).mine) === id ? null : id; closeCard(); render(); return; }
   const part = t.closest("[data-key]");
@@ -3968,6 +4008,7 @@ document.querySelectorAll("[data-skilllayout]").forEach(b => b.setAttribute("ari
    knows), to see each take with 4, 8 and 11 abilities. The board opens on her Abilities tab. */
 const AB_LAYOUTS = ["built", "list", "medallions", "ladders", "byuse"];
 S.abPick = {};
+S.abOpen = {}; // Medallions: the one skill section open, per hero
 S.abLayout = "list";
 function setAbLayout(name) {
   S.abLayout = name;
