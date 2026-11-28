@@ -2820,7 +2820,7 @@ function skillProgressNote(r) {
   if (rank >= 3) return `<div class="sk-progress-note"><strong>Mastery complete</strong><span>All four milestones reached</span></div>`;
   const start = rank * 16 / 3, next = (rank + 1) * 16 / 3;
   const pct = Math.max(0, Math.min(100, (value - start) / (next - start) * 100));
-  const nextRank = TIER_NAMES[rank + 2];
+  const nextRank = TIER_NAMES[rank + 1];
   const unlocks = Object.keys(SPELLS).filter(id => SPELLS[id].skill === r.id && SPELLS[id].tier === rank + 2 && !SPELLS[id].tome);
   const prize = unlocks.length ? unlocks.map(id => SPELLS[id].name).join(", ") : "No ability assigned yet";
   return `<div class="sk-progress-note"><strong>Next: ${nextRank}</strong><span>${value.toFixed(1)} / ${next.toFixed(1)} knowledge · ${prize}</span><i class="sk-mini-track" aria-hidden="true"><b style="width:${pct.toFixed(1)}%"></b></i></div>`;
@@ -2832,7 +2832,7 @@ function skillCard(e, r) {
     <p class="sk-desc">${SKILLS[r.id].desc}</p>
     <div class="know ${hand ? "hand" : ""} ${r.cls}" data-key="${r.key}">${hand ? knowBar(r) : quarters(r.k)}</div>
     ${skillProgressNote(r)}
-    <div class="sk-gives-labels">${TIER_NAMES.slice(1).map((name, i) => `<span class="${i <= at ? "reached" : ""}">${name}</span>`).join("")}</div>
+    <div class="sk-gives-labels">${TIER_NAMES.map((name, i) => `<span class="${i <= at ? "reached" : ""}">${name}</span>`).join("")}</div>
     <div class="sk-gives">${[1, 2, 3, 4].map(t => `<div>${tierGives(e, r.id, t)}</div>`).join("")}</div>
   </section>`;
 }
