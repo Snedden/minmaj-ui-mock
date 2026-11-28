@@ -1760,6 +1760,30 @@ body:has(.game:not([data-skin="satchel"])) .tabbox-pick { display: none; }
 .ab-slip .ab-time { font-size: 10px; }
 .ab-slip.on { translate: 0 -2px; rotate: -1.2deg; filter: drop-shadow(0 2px 2px #0005); }
 .ab-page :is(.ab-row, .ab-cell, .ab-slip):focus-visible { outline: 2px solid #8A4B12; outline-offset: 1px; }
+/* Knowledge/ability clarity pass — 28 Nov 2026 */
+.sk-progress-note { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 2px 7px; padding:5px 7px; border-left:3px solid var(--or); background:color-mix(in srgb,var(--or) 10%,transparent); color:var(--ink-soft); font-size:12px; line-height:1.25; }
+.sk-progress-note strong { color:var(--ink); font-weight:700; white-space:nowrap; }
+.sk-gives-labels { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; padding:0 4px 3px; color:var(--ink-faint); font:italic 11px var(--display); text-align:center; }
+.sk-gives-labels .reached { color:var(--vert); font-weight:700; }
+.sk-card .inv-head { gap:7px; }
+.sk-card .inv-head .n { margin-left:auto; display:inline-flex; align-items:center; gap:4px; }
+.sk-card .inv-head .n::before { content:"MASTERY"; color:var(--ink-faint); font:700 9px var(--ui); letter-spacing:.07em; }
+.ab-page .ab-gh { margin-top:3px; }
+.ab-page .ab-row { min-height:46px; }
+.ab-page .ab-row[aria-expanded="true"] { background:#B98A1F18; border-bottom-color:#B98A1F88; }
+.ab-page .ab-note { border-left:3px solid var(--or); }
+.ab-page .ab-note .facts2 { align-items:center; }
+.ab-page .ab-page-hint { margin:0 2px 5px; color:var(--ink-faint); font-size:11px; font-style:italic; }
+.ab-page :is(button,[data-key]):focus-visible { outline:2px solid var(--or); outline-offset:2px; }
+@media (max-width:760px) {
+  .intro { gap:7px 14px; }
+  .intro h1 { font-size:25px; }
+  .intro > .skills-pick, .intro > .ab-pick, .intro > .wiz-pick { overflow-x:auto; flex-wrap:nowrap; padding-bottom:3px; }
+  .intro > .skills-pick > span, .intro > .ab-pick > span, .intro > .wiz-pick > span { position:sticky; left:0; }
+  .game { height:auto; min-height:calc(100vh - 150px); }
+  .stage { grid-template-columns:minmax(290px, 42%) minmax(0,1fr); }
+}
+
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
